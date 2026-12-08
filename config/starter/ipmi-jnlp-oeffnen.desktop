@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=.jnlp-Datei öffnen
+Comment=.jnlp-Datei auswählen und mit Java Web Start starten
+Exec=jnlp-oeffnen
+Icon=/opt/icedtea-web/share/pixmaps/javaws.png
+Categories=Network;

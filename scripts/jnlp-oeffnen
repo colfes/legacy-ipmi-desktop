@@ -1,0 +1,5 @@
+#!/bin/bash
+# Dateiauswahl-Dialog fuer .jnlp-Dateien, oeffnet die gewaehlte Datei mit javaws.
+FILE=$(zenity --file-selection --title=".jnlp-Datei oeffnen" \
+              --filename="$HOME/Downloads/" --file-filter="JNLP | *.jnlp" --file-filter="Alle | *") || exit 0
+exec javaws "$FILE"

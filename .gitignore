@@ -1,0 +1,3 @@
+# Downloads from the container (.jnlp files can contain BMC session credentials)
+downloads/*
+!downloads/README.txt

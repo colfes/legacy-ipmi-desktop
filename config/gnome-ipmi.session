@@ -1,0 +1,15 @@
+# =============================================================================
+#  GNOME-Sitzung "ipmi" fuer den Container
+#  Liegt im Container unter /usr/share/gnome-session/sessions/ipmi.session
+#  Gestartet von start.sh mit:  gnome-session --builtin --session=ipmi
+#
+#  Wie die normale GNOME-Sitzung (/usr/share/gnome-session/sessions/gnome.session),
+#  nur OHNE die Dienste, die im Container nicht funktionieren, weil es dort kein
+#  systemd/logind und keine echte Hardware gibt:
+#    Power, UsbProtection, Wacom, Smartcard, Rfkill, Sharing, PrintNotifications
+#  Fehlt ein Dienst aus dieser Liste, zeigt GNOME "Etwas ist schiefgelaufen".
+#  Die zugehoerigen Autostart-Eintraege loescht das Dockerfile.
+# =============================================================================
+[GNOME Session]
+Name=GNOME (legacy-ipmi-desktop)
+RequiredComponents=org.gnome.Shell;org.gnome.SettingsDaemon.A11ySettings;org.gnome.SettingsDaemon.Color;org.gnome.SettingsDaemon.Datetime;org.gnome.SettingsDaemon.Housekeeping;org.gnome.SettingsDaemon.Keyboard;org.gnome.SettingsDaemon.MediaKeys;org.gnome.SettingsDaemon.ScreensaverProxy;org.gnome.SettingsDaemon.Sound;org.gnome.SettingsDaemon.XSettings;

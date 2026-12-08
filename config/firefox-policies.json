@@ -1,0 +1,27 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DontCheckDefaultBrowser": true,
+    "OverrideFirstRunPage": "",
+    "NewTabPage": false,
+    "Homepage": { "URL": "about:blank", "StartPage": "homepage" },
+    "SSLVersionMin": "tls1",
+    "Handlers": {
+      "mimeTypes": {
+        "application/x-java-jnlp-file": {
+          "action": "useHelperApp",
+          "ask": false,
+          "handlers": [{ "name": "Java Web Start", "path": "/usr/local/bin/javaws" }]
+        }
+      },
+      "extensions": {
+        "jnlp": {
+          "action": "useHelperApp",
+          "ask": false,
+          "handlers": [{ "name": "Java Web Start", "path": "/usr/local/bin/javaws" }]
+        }
+      }
+    }
+  }
+}

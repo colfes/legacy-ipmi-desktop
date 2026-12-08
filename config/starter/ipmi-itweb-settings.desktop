@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Java Web Start Einstellungen
+Comment=IcedTea-Web: Sicherheitsstufe, Cache, gemerkte Zertifikate
+Exec=itweb-settings
+Icon=preferences-system
+Categories=Settings;

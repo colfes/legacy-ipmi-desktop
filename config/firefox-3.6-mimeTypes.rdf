@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!--
+  Firefox 3.6: .jnlp-Dateien ohne Nachfrage mit Java Web Start (javaws) oeffnen.
+  Liegt im Container im Profil des alten Firefox: ~/.firefox-3.6/mimeTypes.rdf
+  (Firefox 3.6 kennt noch keine policies.json, daher dieses alte RDF-Format.)
+-->
+<RDF:RDF xmlns:NC="http://home.netscape.com/NC-rdf#"
+         xmlns:RDF="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <RDF:Description RDF:about="urn:mimetypes">
+    <NC:MIME-types RDF:resource="urn:mimetypes:root"/>
+  </RDF:Description>
+  <RDF:Seq RDF:about="urn:mimetypes:root">
+    <RDF:li RDF:resource="urn:mimetype:application/x-java-jnlp-file"/>
+  </RDF:Seq>
+  <RDF:Description RDF:about="urn:mimetype:application/x-java-jnlp-file"
+                   NC:value="application/x-java-jnlp-file"
+                   NC:editable="true"
+                   NC:fileExtensions="jnlp"
+                   NC:description="Java Web Start">
+    <NC:handlerProp RDF:resource="urn:mimetype:handler:application/x-java-jnlp-file"/>
+  </RDF:Description>
+  <RDF:Description RDF:about="urn:mimetype:handler:application/x-java-jnlp-file"
+                   NC:alwaysAsk="false"
+                   NC:saveToDisk="false"
+                   NC:useSystemDefault="false"
+                   NC:handleInternal="false">
+    <NC:externalApplication RDF:resource="urn:mimetype:externalApplication:application/x-java-jnlp-file"/>
+  </RDF:Description>
+  <RDF:Description RDF:about="urn:mimetype:externalApplication:application/x-java-jnlp-file"
+                   NC:path="/usr/local/bin/javaws"
+                   NC:prettyName="javaws"/>
+</RDF:RDF>

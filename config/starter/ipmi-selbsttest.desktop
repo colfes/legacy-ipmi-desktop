@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Selbsttest
+Comment=Prüft Java Web Start mit TLS 1.0 und SHA1-signierter Test-App
+Exec=gnome-terminal --title=Selbsttest -- bash -c 'selbsttest; read -p "Enter zum Schließen"'
+Icon=dialog-information
+Categories=Network;

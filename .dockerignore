@@ -1,0 +1,6 @@
+# Was NICHT in den Build-Kontext (und damit nie ins Image) kommt:
+#   downloads/  = wird zur Laufzeit eingebunden (.jnlp-Dateien, Firefox-Downloads)
+#   README.md, *.png = nur Doku, im Image unnoetig
+downloads/
+README.md
+*.png

@@ -1,0 +1,53 @@
+# Starten:   docker compose up -d --build
+# Oeffnen:   http://localhost:6080
+# Stoppen:   docker compose down        (gespeicherte Daten bleiben im Volume)
+# Alles weg: docker compose down -v     (loescht auch das Volume legacy-ipmi-desktop-data)
+name: legacy-ipmi-desktop   # Projektname, unabhaengig vom Ordnernamen
+services:
+  legacy-ipmi-desktop:
+    build: .
+    image: legacy-ipmi-desktop
+    container_name: legacy-ipmi-desktop
+    restart: unless-stopped
+    ports:
+      # nur vom eigenen Rechner aus erreichbar (127.0.0.1)
+      - "127.0.0.1:6080:6080"
+    environment:
+      RESOLUTION: "1600x900"
+      VNC_PASSWORD: ""        # leer = kein Passwort (Port ist ja nur lokal offen)
+      LP_NUM_THREADS: "16"    # Zeichen-Threads fuer GNOME (llvmpipe), = "cpus" unten
+    volumes:
+      # .jnlp-Dateien und Firefox-Downloads landen hier im Ordner ./downloads
+      - ./downloads:/home/ipmi/Downloads
+      # Dauerhafte Daten: Passwoerter, Lesezeichen und Zertifikats-Ausnahmen der
+      # Browser, Java-Web-Start-Vertrauen, GNOME-Einstellungen, Befehlshistorie.
+      # Ohne Caches, typisch 10-50 MB. Was genau, steht im Dockerfile (Abschnitt 5).
+      # Bewusst ein Docker-Volume statt eines Host-Ordners: Firefox-Datenbanken
+      # (SQLite) laufen auf Windows-Ordnern langsam und unzuverlaessig.
+      - data:/home/ipmi/.persist
+    # Java/Firefox brauchen mehr als die 64 MB Standard-Shared-Memory
+    shm_size: "1g"
+
+    # --- Ressourcen-Grenzen -------------------------------------------------------
+    # GNOME zeichnet ohne GPU, also per CPU (llvmpipe). 16 CPUs lassen viel
+    # Reserve fuer grosse Aufloesungen und mehrere iKVM-Konsolen. Im Leerlauf
+    # braucht der Desktop kaum CPU; die Grenze greift nur bei Last (Fenster
+    # schieben, iKVM-Bild).
+    # Arbeitsspeicher: GNOME ~0,8 GB + Firefox ~0,8 GB + je iKVM-Konsole ~0,3 GB.
+    # 8 GB reichen fuer Firefox mit vielen Tabs und viele Konsolen gleichzeitig.
+    # Wird es knapp, beendet Docker zuerst das groesste Programm im Container.
+    # Docker Desktop: die Werte duerfen nicht hoeher sein als das, was WSL2
+    # bekommt (Standard: alle Kerne, halber RAM des Rechners).
+    cpus: 16                  # bei Aenderung LP_NUM_THREADS oben gleich setzen
+    mem_limit: 8g
+    memswap_limit: 8g         # = mem_limit, also kein zusaetzlicher Swap
+
+    # --- Nur Linux, falls die IPMIs ueber NetBird nicht erreichbar sind: -------
+    # Dann "ports:" oben auskommentieren und das Host-Netz direkt nutzen.
+    # NOVNC_LISTEN sorgt dafuer, dass noVNC trotzdem nur lokal lauscht.
+    # network_mode: host
+    # (und unter environment:)  NOVNC_LISTEN: "127.0.0.1:6080"
+
+volumes:
+  data:
+    name: legacy-ipmi-desktop-data

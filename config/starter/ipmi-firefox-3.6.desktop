@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Firefox 3.6 (2010)
+Comment=Alter Firefox für Weboberflächen, die heute nicht mehr laden (IPMI, Switches, Router ...)
+Exec=firefox-3.6 %u
+Icon=/opt/firefox-3.6/icons/mozicon128.png
+StartupWMClass=Firefox-bin
+Categories=Network;WebBrowser;

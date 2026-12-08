@@ -1,0 +1,92 @@
+#!/bin/bash
+# =============================================================================
+#  ipmi-kvm - meldet sich an einer Supermicro-IPMI an, holt die iKVM-.jnlp
+#             und startet sie mit javaws. Spart den Weg ueber die Weboberflaeche
+#             (die in modernen Browsern oft gar nicht mehr laedt).
+#
+#  Aufruf:  ipmi-kvm <IPMI-Adresse> [Benutzer] [Passwort]
+#           Fehlende Angaben werden abgefragt.
+#  Beispiel: ipmi-kvm 192.0.2.10 ADMIN
+#
+#  Ablauf (wie im Browser):
+#    1. POST /cgi/login.cgi                              -> Sitzungs-Cookie (SID)
+#    2. GET  /cgi/url_redirect.cgi?url_name=ikvm&url_type=jwsk  -> .jnlp
+#    3. javaws <datei>.jnlp
+# =============================================================================
+set -euo pipefail
+
+HOST="${1:-}"
+USER_NAME="${2:-ADMIN}"
+PASSWORD="${3:-}"
+
+# Ohne Argumente (z.B. Start ueber das Programm-Symbol): nachfragen
+if [ -z "$HOST" ]; then
+    read -r -p "IPMI-Adresse (IP): " HOST
+    read -r -p "Benutzer [ADMIN]: " USER_NAME
+    USER_NAME="${USER_NAME:-ADMIN}"
+fi
+[ -n "$HOST" ] || { echo "Keine Adresse angegeben." >&2; exit 1; }
+if [ -z "$PASSWORD" ]; then
+    read -r -s -p "Passwort fuer $USER_NAME@$HOST: " PASSWORD
+    echo
+fi
+
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+COOKIES="$WORK/cookies"
+JNLP="$HOME/Downloads/ikvm-${HOST//[:\/]/_}.jnlp"   # ":" ist in Windows-Dateinamen verboten
+
+# OpenSSL so weit lockern, dass auch alte IPMI-Firmware antwortet
+# (TLS 1.0, alte Cipher, Server ohne "secure renegotiation").
+OPENSSL_CONF="$WORK/openssl.cnf"
+cat > "$OPENSSL_CONF" <<'EOF'
+openssl_conf = openssl_init
+[openssl_init]
+ssl_conf = ssl_sect
+[ssl_sect]
+system_default = system_default_sect
+[system_default_sect]
+MinProtocol = TLSv1
+CipherString = DEFAULT@SECLEVEL=0
+Options = UnsafeLegacyServerConnect
+EOF
+export OPENSSL_CONF
+
+# -k: selbstsigniertes/abgelaufenes IPMI-Zertifikat akzeptieren
+CURL=(curl -k -sS --connect-timeout 10 -c "$COOKIES" -b "$COOKIES")
+
+# https bevorzugen, sonst http
+BASE=""
+for proto in https http; do
+    if "${CURL[@]}" -o /dev/null "$proto://$HOST/" 2>/dev/null; then
+        BASE="$proto://$HOST"
+        break
+    fi
+done
+if [ -z "$BASE" ]; then
+    echo "FEHLER: $HOST ist weder per https noch per http erreichbar." >&2
+    echo "        NetBird auf dem Host aktiv? Test: ping $HOST" >&2
+    exit 1
+fi
+echo "Verbinde mit $BASE ..."
+
+# 1. Anmelden
+"${CURL[@]}" -o "$WORK/login.html" -H "Referer: $BASE/" \
+    --data-urlencode "name=$USER_NAME" --data-urlencode "pwd=$PASSWORD" \
+    "$BASE/cgi/login.cgi"
+if ! grep -q "SID" "$COOKIES"; then
+    echo "FEHLER: Anmeldung fehlgeschlagen (kein Sitzungs-Cookie). Benutzer/Passwort pruefen." >&2
+    exit 1
+fi
+
+# 2. .jnlp holen
+"${CURL[@]}" -o "$JNLP" -H "Referer: $BASE/" \
+    "$BASE/cgi/url_redirect.cgi?url_name=ikvm&url_type=jwsk"
+if ! grep -q "<jnlp" "$JNLP"; then
+    echo "FEHLER: Antwort ist keine .jnlp-Datei. Inhalt siehe: $JNLP" >&2
+    exit 1
+fi
+echo "Gespeichert: $JNLP"
+
+# 3. Starten
+javaws "$JNLP"

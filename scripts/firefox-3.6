@@ -1,0 +1,18 @@
+#!/bin/bash
+# =============================================================================
+#  firefox-3.6 - startet den alten Firefox 3.6 (2010) fuer Weboberflaechen
+#                (IPMI, Switches, Router ...), die in aktuellen Browsern nicht
+#                mehr funktionieren.
+#
+#  Aufruf:  firefox-3.6 [URL]
+#
+#  -profile:   eigenes Profil in ~/.firefox-3.6, getrennt vom normalen Firefox
+#              (ein neuer Firefox wuerde das alte Profil sonst "aufwerten").
+#  -no-remote: nie an ein schon laufendes Firefox-Fenster weiterreichen.
+#  LD_LIBRARY_PATH: alte Schrift-Bibliothek Pango 1.42, sonst fehlen alle
+#              Beschriftungen (siehe Dockerfile, Abschnitt 3b).
+#  Einstellungen: ~/.firefox-3.6/user.js (Quelle: config/firefox-3.6-prefs.js)
+# =============================================================================
+mkdir -p "$HOME/.firefox-3.6"
+export LD_LIBRARY_PATH="/opt/firefox-3.6/pango-1.42${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec /opt/firefox-3.6/firefox -no-remote -profile "$HOME/.firefox-3.6" "$@"

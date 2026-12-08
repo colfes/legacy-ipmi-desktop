@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=iKVM-Konsole starten
+Comment=An einer Supermicro-IPMI anmelden und die iKVM-Konsole öffnen
+Exec=gnome-terminal --title=iKVM -- bash -c 'ipmi-kvm; read -p "Enter zum Schließen"'
+Icon=utilities-terminal
+Categories=Network;RemoteAccess;

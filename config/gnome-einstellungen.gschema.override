@@ -1,0 +1,41 @@
+# =============================================================================
+#  GNOME-Voreinstellungen fuer legacy-ipmi-desktop
+#  Liegt im Container unter /usr/share/glib-2.0/schemas/90-ipmi.gschema.override
+#  (wird beim Build mit glib-compile-schemas aktiviert).
+#  Selbst im Desktop geaenderte Einstellungen haben Vorrang vor diesen Werten.
+# =============================================================================
+
+# --- fluessiger ueber VNC: keine Animationen ---------------------------------
+[org.gnome.desktop.interface]
+enable-animations=false
+clock-show-weekday=true
+
+# --- kein Sperrbildschirm, kein Bildschirmschoner (Container hat kein Login) -
+[org.gnome.desktop.screensaver]
+lock-enabled=false
+idle-activation-enabled=false
+
+[org.gnome.desktop.session]
+idle-delay=uint32 0
+
+[org.gnome.desktop.lockdown]
+disable-lock-screen=true
+disable-log-out=true
+
+[org.gnome.settings-daemon.plugins.power]
+sleep-inactive-ac-type='nothing'
+idle-dim=false
+
+# --- deutsches Tastaturlayout im Desktop --------------------------------------
+[org.gnome.desktop.input-sources]
+sources=[('xkb', 'de')]
+
+# --- Leiste links (Dash): diese Programme sind angeheftet --------------------
+[org.gnome.shell]
+favorite-apps=['firefox-esr.desktop', 'ipmi-firefox-3.6.desktop', 'ipmi-kvm.desktop', 'ipmi-jnlp-oeffnen.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Terminal.desktop', 'ipmi-selbsttest.desktop']
+# Willkommens-Tour beim ersten Start nicht zeigen
+welcome-dialog-last-shown-version='999'
+
+# --- Dateimanager: Downloads-Ordner im Blick ---------------------------------
+[org.gnome.nautilus.preferences]
+default-folder-viewer='list-view'

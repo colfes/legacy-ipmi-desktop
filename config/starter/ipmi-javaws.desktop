@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Java Web Start
+Comment=.jnlp-Dateien öffnen (IcedTea-Web)
+Exec=javaws %f
+Icon=/opt/icedtea-web/share/pixmaps/javaws.png
+MimeType=application/x-java-jnlp-file;
+NoDisplay=true
+Categories=Network;

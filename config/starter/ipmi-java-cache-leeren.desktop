@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Java-Cache leeren
+Comment=Heruntergeladene iKVM-Jars löschen (hilft nach Firmware-Wechsel)
+Exec=gnome-terminal --title=Java-Cache -- bash -c 'javaws -Xclearcache; read -p "Cache geleert. Enter zum Schließen"'
+Icon=edit-clear
+Categories=Network;
